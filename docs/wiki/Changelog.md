@@ -1,3 +1,10 @@
+## 0.20.1 (2026-11-28)
+- Oyster Bar arch: the strip of floor under the arch from the Whispering Gallery was missing (you could see the sky through it); it has a floor now.
+- Oyster Bar ramps: the parapet across the top of each of the four ramps blocked the way down from the concourse; removed.
+- Sun beams: the two centre beams passed through the grand staircases' inner balustrades and the information booth; they are narrower and stop short of the booth.
+- MetLife escalators: the chandelier at the top of the north lanes hung into the riders' heads; dropped.
+- Spawn-menu icon: maps/thumb/gm_grand_central.png in the addon and the local install.
+
 ## 0.20.0 (2026-11-28)
 - Main Concourse: MetLife escalators (one up, one down) along the north wall east of the Track 31 gate, from the floor to the east balcony, with a METLIFE BUILDING 45 ST sign at the foot.
 - Moving escalators: the MetLife pair, the One Vanderbilt link and both runs of Grand Central Madison carry a standing player at about 100 units/s, with scrolling steps; walking against them works.

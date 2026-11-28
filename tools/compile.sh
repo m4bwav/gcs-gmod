@@ -20,4 +20,5 @@ for f in src/materials/gcs/*; do printf 'materials/gcs/%s\n%s\n' "$(basename "$f
 for f in src/materials/models/gcs/* src/models/gcs/*; do r="${f#src/}"; printf '%s\n%s\n' "$r" "$(cygpath -w "$PWD/$f" 2>/dev/null || echo "$PWD/$f")" >> src/packlist.txt; done
 "$G/bin/bspzip.exe" -addlist src/gm_grand_central.bsp src/packlist.txt src/gm_grand_central.bsp 2>&1 | tail -2
 cp src/gm_grand_central.bsp "$G/garrysmod/maps/"
+mkdir -p "$G/garrysmod/maps/thumb" && cp src/thumb/gm_grand_central.png "$G/garrysmod/maps/thumb/"   # spawn-menu icon
 ls -la src/gm_grand_central.bsp

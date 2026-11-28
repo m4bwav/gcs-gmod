@@ -330,8 +330,7 @@ def lower_level(W, ents):
         for ra, rb in (sorted((s*(RAMP_Y0 - 16), s*RAMP_Y0)), sorted((s*RAMP_Y1, s*(RAMP_Y1 + 16)))):
             det(B(-HX, ra, 0, RAMP_X0, rb, 42, TEX_CREAM))
             det(B(-HX, ra - 2, 42, RAMP_X0, rb + 2, 46, TEX_GOLD))
-        det(B(RAMP_X0, ya, 0, RAMP_X0 + 16, yb, 42, TEX_CREAM))
-        det(B(RAMP_X0 - 2, ya, 42, RAMP_X0 + 18, yb, 46, TEX_GOLD))
+        # No parapet across the ramp head: that end is the way down from the concourse.
         for k in range(4):
             x = round(-HX - WALL - 100 - k*(-HX - WALL - 100 - RAMP_XF)/3.5)
             t = (x - RAMP_X0) / (RAMP_XF - RAMP_X0)
@@ -384,6 +383,7 @@ def lower_level(W, ents):
     aw, asp, ar = 216, Z + 84, 96
     for y0, y1 in ((-gy, -aw), (aw, gy)):
         W(box(gx0 - WALL, y0, Z, gx0, y1, 64, TEX_PALE))
+    W(box(gx0 - WALL, -aw, Z - WALL, gx0, aw, Z, TEX_GALF))   # floor under the arch (was open to the void)
     for i in range(8):
         t0, t1 = math.pi*i/8, math.pi*(i+1)/8
         a = (round(aw*math.cos(t0)), round(asp + ar*math.sin(t0)))
@@ -2060,6 +2060,20 @@ def build():
             poly = ccw([(x0, zb), (x0, zt), (round(x0 + dx*L), 8), (round(x0 + dx*lb), 8)])
             w = round(win_w * 0.55)
             y0 = c - w//2
+            if c == 0:
+                # The centre beam stays between the grand staircase's inner balustrades (|y| 78..96)
+                # and stops short of the information booth (r 156), instead of passing through them.
+                y0, w = -76, 152
+                xs = sgn*160
+                keep = lambda p: sgn*p[0] >= 160   # noqa: E731
+                clipped = []
+                for p, q in zip(poly, poly[1:] + poly[:1]):
+                    if keep(p):
+                        clipped.append(p)
+                    if keep(p) != keep(q):
+                        t = (xs - p[0]) / (q[0] - p[0])
+                        clipped.append((xs, round(p[1] + t*(q[1] - p[1]))))
+                poly = ccw(clipped)
             su, sv = w/256, L/256
             uv = ("[0 1 0 %g] %g" % (-y0/su, su),
                   "[%g 0 %g %g] %g" % (dx, dz, -(dx*x0 + dz*zt)/sv, sv))
@@ -2289,6 +2303,9 @@ def build():
     for x in range(-HX+300, HX-299, 450):
         for y in (-HY+120, HY-120):
             zc = 32*FT
+            # Skip one hanging into the MetLife escalators' headroom (bottom zc - 56, rider's head 80 over the tread).
+            if ESC_XF <= x <= ESC_XT and ESC_Y0 <= y <= ESC_Y1 and (x - ESC_XF) * BALC_Z / (ESC_XT - ESC_XF) + 80 > zc - 56:
+                continue
             # Model (tools/make_models.py): rod, drum, two tiers of globes, finial; no brush vertices.
             ents.append(ent("prop_static", (x, y, zc), model="models/gcs/chandelier.mdl", angles="0 0 0", solid="0"))
             ents.append(ent("light", (x, y, zc-64), _light="245 228 205 12"))
