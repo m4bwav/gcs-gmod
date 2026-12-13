@@ -97,7 +97,13 @@ hook.Add("GcsTrainEvent", "gcs_train_test", function(name, ev, d)
       local l = G.toCar(t, ply:GetPos())
       log("arrive_with_player %s  car-frame (%.0f, %.0f, %.0f)", G.inCar(l) and "PASS" or "FAIL", l.x, l.y, l.z)
       log("sounds: rumble %s, chime %s", tostring(G.sounds.rumble), tostring(G.sounds.chime))
-      finish()
+      -- (6) walk down the aisle from the front car through the gangway into the second car
+      place(t, Vector(-900, 0, 2), 180); walk = CurTime() + 3
+      timer.Simple(4, function()
+        local g = G.toCar(t, ply:GetPos())
+        log("gangway %s  car-frame (%.0f, %.0f, %.0f)", (G.inCar(g) and g.x < -1070) and "PASS" or "FAIL", g.x, g.y, g.z)
+        finish()
+      end)
     end)
   end
 end)
