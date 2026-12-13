@@ -38,7 +38,7 @@ Track platforms, added in 0.4.0 (shots/20261124-0820):
 | | |
 |---|---|
 | ![Track gates in the north wall](docs/gate.jpg) | ![Platform head, Track 30](docs/plat_head.jpg) |
-| ![Metro-North car with open doors](docs/car_door.jpg) | ![Inside the car](docs/car_in.jpg) |
+| ![Metro-North train with open doors](docs/train_doors.jpg) | ![Inside the train](docs/train_inside.jpg) |
 
 The exterior, added in 0.5.0 (shots/20261124-0837):
 
@@ -63,10 +63,11 @@ Drawn from the map source by `tools/make_map.py`: walls and fixtures at chest he
 - Double staircases at both ends, balconies, and arcades at floor and balcony level
 - Ticket windows, a dot-matrix departure board, 16 chandeliers, and the flag
 - Vanderbilt Hall (0.3.0): through a passage in the west bay of the south wall, a 200 x 64 ft hall with a coffered ceiling and gilded cornice, tall grilled windows, five tiered chandeliers, a pedimented east doorway and the 42nd Street vestibule with lit brass doors
-- Track platforms (0.4.0): three brass-framed gates (Tracks 29, 30, 31) in the north wall lead to a low train shed with three island platforms in rose tile with yellow edges, riveted steel columns, fluorescent strips, a brass railing round the track ends, and three Metro-North cars; one stands open to walk through
+- Track platforms (0.4.0): three brass-framed gates (Tracks 29, 30, 31) in the north wall lead to a low train shed with three island platforms in rose tile with yellow edges, riveted steel columns, fluorescent strips, a brass railing round the track ends (the parked cars were replaced by moving trains in 0.21.0)
 - The exterior (0.5.0): out through the Vanderbilt vestibule onto 42nd Street: the facade with three great arched windows between paired columns, oval windows, the GRAND CENTRAL TERMINAL attic inscription, the clock under the Glory of Commerce group, a balustraded terrace with a stair, the Park Avenue Viaduct across the street, office towers, the MetLife tower behind, and open sky
 - Grand Hyatt entrance (0.16.0): up a short stair from Lexington Passage, a glass-roofed atrium lobby with a fountain.
 - Detail pass (0.17.1): Lexington blade sign, Campbell surfaces, Market door sign and Root Chandelier.
+- Moving trains (0.21.0): the four middle upper-level tracks each have a three-car Metro-North train. It rolls in from a tunnel through the shed's north wall, stops at the platform, opens its doors for one to two minutes, closes them (a door will not close on someone standing in it) and backs out the way it came. Ride one out and, once it is in the dark tunnel, you are carried over to a train about to arrive on another track, standing in the same spot in the car. Trains run on staggered timers. The trains need the Lua that ships in the Workshop addon; the bare BSP shows them standing still.
 - Escalators (0.20.0): a pair of MetLife escalators along the north wall rises from the concourse floor to the east balcony, and the One Vanderbilt and Grand Central Madison escalators now move: stand on one and it carries you up or down, or walk against it.
 - Detail pass (0.19.0): pink-beige concourse stone, a brighter Whispering Gallery with a lighter floor, and a wide stone arch from the gallery into the Oyster Bar.
 - Detail pass (0.18.5): carved eagle tympanums in the lunettes, honey-tan walls, grey floor marble, bronze-barred window glass and cooler, dimmer daylight in the concourse, closer to the photos.

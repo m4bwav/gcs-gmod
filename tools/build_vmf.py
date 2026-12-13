@@ -980,6 +980,67 @@ T61_X0 = 300
 T61_Y1 = SH_Y1 + WALL + 120 * FT
 
 
+# Moving trains (2026-12-13, ai-docs/decisions/2026-12-13-moving-trains.md). Grand Central is a
+# terminal: each train runs in from the north tunnel nose first, stops at the platform and backs
+# out the way it came. Track x -> side of its doors (the platform it serves).
+MOVING = {-474: -1, -186: 1, 186: -1, 474: 1}
+TPORT, PORT_Z = 96, 16 * FT              # portal / tunnel half width and height
+TUN = 4400                               # tunnel length beyond the shed's north wall
+NCARS, CAR_GAP = 3, 24
+TRAIN_L = NCARS * CAR_L + (NCARS - 1) * CAR_GAP
+P_NOSE = SH_Y0 + HEAD + 84               # nose of a stopped train (south end), clear of the bumper
+S_NOSE = SH_Y1 + WALL + 600              # nose of a train waiting in the tunnel (tools/lua/gcs_trains_sv.lua)
+CW, CROOF = 60, 150                      # car half width, inside height over the floor (z 0)
+DOOR_HW, DOOR_TOP = 36, 88               # door half width and head, as in make_board.py train_side
+
+
+def trains(ents):
+    """One func_tracktrain per MOVING track, built standing at the platform (so its lightmaps are
+    the shed's): three cars of brushes (train_a/b/c sides, car_floor, fluorescent strip), closed
+    ends, two func_door leaves per doorway on the platform side. Path: S (tunnel) <-> P (platform);
+    the train keeps its heading (orientationtype 0), so leaving P for S backs it out."""
+    E = ents.append
+    for t, side in sorted(MOVING.items()):
+        name = "gtr_%d" % TRACKS.index(t)
+        pre = name + "_n"
+        E(ent("path_track", (t, S_NOSE, 0), targetname=pre + "S", target=pre + "P"))
+        E(ent("path_track", (t, P_NOSE, 0), targetname=pre + "P", target=pre + "S"))
+        sol = [box(t - 8, P_NOSE - 8, -8, t + 8, P_NOSE + 8, 8, "tools/toolsorigin")]
+        for k, mat in zip(range(NCARS), ("gcs/train_a", "gcs/train_b", "gcs/train_c")):
+            y0 = P_NOSE + k * (CAR_L + CAR_GAP)
+            y1 = y0 + CAR_L
+            FACEUV[mat] = lambda n, y0=y0, su=CAR_L / 1024, sv=150 / 256: None if abs(n[0]) < 0.5 else (
+                "[0 1 0 %g] %g" % (-y0 / su, su), "[0 0 -1 %g] %g" % (150 / sv, sv))
+            x0, x1 = t - CW, t + CW
+            sol.append(box(x0, y0, -PIT + 8, x1, y1, 0, "gcs/train"))             # underframe
+            sol.append(box(x0 + 4, y0 + 4, 0, x1 - 4, y1 - 4, 1, "gcs/car_floor"))
+            sol.append(box(x0, y0, CROOF, x1, y1, CROOF + 12, "gcs/train"))       # roof
+            sol.append(box(x0, y0, 0, x1, y0 + 4, CROOF, "gcs/train"))            # ends
+            sol.append(box(x0, y1 - 4, 0, x1, y1, CROOF, "gcs/train"))
+            doors = (y0 + CAR_L // 4, y0 + 3 * CAR_L // 4)
+            for wx0, wx1, dd in ((x0, x0 + 4, doors if side < 0 else ()), (x1 - 4, x1, doors if side > 0 else ())):
+                cuts = [y0 + 4] + [e for d in dd for e in (d - DOOR_HW, d + DOOR_HW)] + [y1 - 4]
+                for j in range(0, len(cuts), 2):
+                    sol.append(box(wx0, cuts[j], 0, wx1, cuts[j + 1], CROOF, mat))
+                for d in dd:
+                    sol.append(box(wx0, d - DOOR_HW, DOOR_TOP, wx1, d + DOOR_HW, CROOF, mat))
+            for yy in (y0 + 200, y0 + CAR_L // 2, y0 + CAR_L - 200):
+                sol.append(box(t - 4, yy - 100, CROOF - 4, t + 4, yy + 100, CROOF, "gcs/fluor"))
+            # Door leaves outside the wall on the platform side, meeting at the door centre and
+            # sliding apart along the car.
+            lx = (x1, x1 + 4) if side > 0 else (x0 - 4, x0)
+            for d in doors:
+                for s in (-1, 1):
+                    ya, yb = sorted((d, d + s * DOOR_HW))
+                    E(ent("func_door", solids=box(lx[0], ya, 0, lx[1], yb, DOOR_TOP, "gcs/train"),
+                          targetname=name + "_door", parentname=name, movedir="0 %d 0" % (90 if s > 0 else 270),
+                          speed="36", lip="2", wait="600", forceclosed="0", dmg="0", spawnflags="4096",
+                          noise1="", noise2="", _minlight="0.2"))
+        E(ent("func_tracktrain", solids="".join(sol), targetname=name, target=pre + "P",
+              startspeed="600", speed="0", height="0", wheels="50", bank="0", orientationtype="0",
+              spawnflags=str(1 | 2 | 16 | 512), dmg="0", volume="0", _minlight="0.2"))
+
+
 def pit_rail(W, ents, x0, x1, y, z):
     """Brass railing across a pit end as a model (no brush verts), with a player clip behind it."""
     ents.append(ent("prop_static", (x0, y, z), model="models/gcs/pit_rail_%d.mdl" % (x1 - x0),
@@ -996,7 +1057,19 @@ def platforms(W, ents):
     W(box(-SH_X, SH_Y0, SH_H, SH_X, SH_Y1, SH_H + WALL, T_DARK))
     W(box(-SH_X - WALL, SH_Y0, -PIT - WALL, -SH_X, SH_Y1, SH_H + WALL, T_DARK))
     W(box(SH_X, SH_Y0, -PIT - WALL, SH_X + WALL, SH_Y1, SH_H + WALL, T_DARK))
-    W(box(-SH_X - WALL, SH_Y1, -PIT - WALL, SH_X + WALL, SH_Y1 + WALL, SH_H + WALL, T_DARK))
+    # North wall, cut by a portal over each moving track (2026-12-13) into a long black tunnel.
+    nedges = [-SH_X - WALL] + [e for t in MOVING for e in (t - TPORT, t + TPORT)] + [SH_X + WALL]
+    for j in range(0, len(nedges), 2):
+        W(box(nedges[j], SH_Y1, -PIT - WALL, nedges[j + 1], SH_Y1 + WALL, SH_H + WALL, T_DARK))
+    for t in MOVING:
+        W(box(t - TPORT, SH_Y1, PORT_Z, t + TPORT, SH_Y1 + WALL, SH_H + WALL, T_DARK))
+        W(box(t - TPORT, SH_Y1, -PIT - WALL, t + TPORT, SH_Y1 + WALL, -PIT, "gcs/ballast"))
+        y0, y1, bk = SH_Y1 + WALL, SH_Y1 + WALL + TUN, "tools/toolsblack"
+        W(box(t - TPORT - 16, y0, -PIT - 16, t - TPORT, y1, PORT_Z + 16, bk))
+        W(box(t + TPORT, y0, -PIT - 16, t + TPORT + 16, y1, PORT_Z + 16, bk))
+        W(box(t - TPORT, y0, PORT_Z, t + TPORT, y1, PORT_Z + 16, bk))
+        W(box(t - TPORT, y0, -PIT - 16, t + TPORT, y1, -PIT, bk))
+        W(box(t - TPORT, y1, -PIT - 16, t + TPORT, y1 + 16, PORT_Z + 16, bk))
     W(box(-SH_X, SH_Y0, -PIT - WALL, SH_X, SH_Y0 + HEAD, 0, T_TILE))
     for x0, x1 in PLATS:
         W(box(x0, SH_Y0 + HEAD, -PIT - WALL, x1, SH_Y1, 0, T_TILE))
@@ -1026,7 +1099,7 @@ def platforms(W, ents):
     for t in TRACKS:
         det(box(t - 40, SH_Y0 + HEAD, -PIT, t + 40, SH_Y0 + HEAD + 24, -12, T_STEEL))
         for r in (-30, 26):
-            det(box(t + r, SH_Y0 + HEAD + 24, -PIT, t + r + 4, SH_Y1, -PIT + 6, T_STEEL))
+            det(box(t + r, SH_Y0 + HEAD + 24, -PIT, t + r + 4, SH_Y1 + (WALL + TUN if t in MOVING else 0), -PIT + 6, T_STEEL))
     # Yellow edges, steel columns (platform centres and between paired tracks), cross beams,
     # fluorescent strips with cool lights.
     for x0, x1 in PLATS:
@@ -1075,40 +1148,9 @@ def platforms(W, ents):
     for y in range(SH_Y0 + 40 * FT, SH_Y1, 80 * FT):
         for x in (-330, 330, -900, 900):
             ents.append(ent("light", (x, y, SH_H - 60), _light="200 210 230 12"))
-    # Metro-North cars: a walk-in car on track -186 with two open doors on the platform
-    # side, benches and lights; a closed car coupled behind it and another on track 474.
-    cx0, cx1 = CAR_X
-    T_TR = "gcs/train"
-
-    # Sides carry make_board.py train_side (windows, doors at L/4 and 3L/4, one car per
-    # 1024 px); one material per car (train_a/b/c, same vtf) so each car's u starts at y0.
-    def car(x0, x1, y0, y1, doors, side):
-        FACEUV[side] = lambda n, su=CAR_L / 1024, sv=150 / 256: None if abs(n[0]) < 0.5 else (
-            "[0 1 0 %g] %g" % (-y0 / su, su), "[0 0 -1 %g] %g" % (150 / sv, sv))
-        det(box(x0, y0, -PIT + 8, x1, y1, 0, T_TR))                         # underframe
-        det(box(x0 + 4, y0 + 4, 0, x1 - 4, y1 - 4, 1, "gcs/car_floor"))      # floor
-        det(box(x0, y0, 150, x1, y1, 162, T_TR))                            # roof
-        det(box(x0, y0, 0, x1, y0 + 4, 150, T_TR))                          # ends
-        det(box(x0, y1 - 4, 0, x1, y1, 150, T_TR))
-        for wx0, wx1, dd in ((x0, x0 + 4, ()), (x1 - 4, x1, doors)):
-            cuts = [y0 + 4] + [e for d in dd for e in (d - 36, d + 36)] + [y1 - 4]
-            for j in range(0, len(cuts), 2):
-                det(box(wx0, cuts[j], 0, wx1, cuts[j + 1], 150, side))
-            for d in dd:
-                det(box(wx0, d - 36, 88, wx1, d + 36, 150, side))
-    d1, d2 = CAR_Y0 + CAR_L // 4, CAR_Y0 + 3 * CAR_L // 4
-    car(cx0, cx1, CAR_Y0, CAR_Y0 + CAR_L, (d1, d2), "gcs/train_a")
-    car(cx0, cx1, CAR_Y0 + CAR_L + 24, CAR_Y0 + 2 * CAR_L + 24, (), "gcs/train_b")
-    car(414, 534, CAR_Y0 + 10 * FT, CAR_Y0 + 10 * FT + CAR_L, (), "gcs/train_c")
-    for y in range(CAR_Y0 + 60, CAR_Y0 + CAR_L - 40, 54):
-        if any(abs(y - d) < 60 for d in (d1, d2)):
-            continue
-        for bx0, bx1 in ((cx0 + 4, cx0 + 44), (cx1 - 44, cx1 - 4)):
-            det(box(bx0, y, 1, bx1, y + 20, 18, "gcs/vh_grille"))
-            det(box(bx0, y + 20, 1, bx1, y + 26, 36, "gcs/vh_grille"))
-    for y in (CAR_Y0 + 200, CAR_Y0 + CAR_L // 2, CAR_Y0 + CAR_L - 200):
-        det(box(-190, y - 100, 146, -182, y + 100, 150, "gcs/fluor"))
-        ents.append(ent("light", (-186, y, 120), _light="235 240 255 18"))
+    # Sessions before 2026-12-13 stood static brush cars on tracks -186 and 474; since then the
+    # four middle tracks carry moving trains (trains()).
+    trains(ents)
     ents.append(ent("func_brush", solids="".join(decor), targetname="plat_decor", Solidity="2",
                     disableshadows="1", vrad_brush_cast_shadows="1"))
 
@@ -1937,7 +1979,7 @@ def build():
 
     # Sealed outer hull (nodraw) so the interior can't leak while geometry is rough.
     O = 256
-    X0, X1, Y0, Y1, Z1 = OB_X0 - 128, -RAMP_XF + EAST_D + 2*WALL + 128, PY0 - 2*WALL - 128, T61_Y1+WALL+64, SKYZ+WALL+64
+    X0, X1, Y0, Y1, Z1 = OB_X0 - 128, -RAMP_XF + EAST_D + 2*WALL + 128, PY0 - 2*WALL - 128, max(T61_Y1, SH_Y1 + WALL + TUN + 16)+WALL+64, SKYZ+WALL+64
     X0, X1 = min(X0, EX0 - 2*WALL - 128), max(X1, EX1 + 2*WALL + 128, LEX_X1 + WALL + 128, MK_X1 + WALL + 128)
     ZB = MD_Z - PIT - 2*WALL - 64
     W(box(X0, Y0, ZB, X1, Y1, ZB+64, NODRAW))

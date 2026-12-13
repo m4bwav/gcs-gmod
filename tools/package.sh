@@ -12,6 +12,7 @@ NOTE="${1:-Update}"
 rm -rf build/addon && mkdir -p build/addon/maps
 cp src/gm_grand_central.bsp build/addon/maps/
 mkdir -p build/addon/maps/thumb && cp src/thumb/gm_grand_central.png build/addon/maps/thumb/   # spawn-menu icon
+mkdir -p build/addon/lua/autorun/server && cp tools/lua/gcs_trains_sv.lua build/addon/lua/autorun/server/   # moving trains
 [ -f src/gm_grand_central.nav ] && cp src/gm_grand_central.nav build/addon/maps/   # from tools/nav.sh
 cat > build/addon/addon.json <<'EOF'
 {
