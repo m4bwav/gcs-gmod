@@ -48,7 +48,7 @@ local function toCar(t, p) local l = p - t.ent:GetPos(); l:Rotate(Angle(0, -TRAC
 local function fromCar(t, l) local w = Vector(l); w:Rotate(Angle(0, TRACKS[t.track].yaw, 0)); return t.ent:GetPos() + w end
 local function inCar(l)
   if math.abs(l.y) > 56 or l.z < -4 or l.z > 140 then return false end
-  for _, c in ipairs(CARS) do if math.abs(l.x - c) < 506 then return true end end
+  for _, c in ipairs(CARS) do if math.abs(l.x - c) < 522 then return true end end   -- 522: half the car pitch, so the gangways count
   return false
 end
 GCS_TRAINS = { list = trains, toCar = toCar, fromCar = fromCar, inCar = inCar, TRACKS = TRACKS, DOORX = DOORX, CARS = CARS }

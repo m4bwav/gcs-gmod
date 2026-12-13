@@ -992,6 +992,10 @@ P_NOSE = SH_Y0 + HEAD + 84               # nose of a stopped train (south end), 
 S_NOSE = SH_Y1 + WALL + 600              # nose of a train waiting in the tunnel (tools/lua/gcs_trains_sv.lua)
 CW, CROOF = 60, 150                      # car half width, inside height over the floor (z 0)
 DOOR_HW, DOOR_TOP = 36, 88               # door half width and head, as in make_board.py train_side
+GANGW, GANGTOP = 22, 140                 # gangway between cars: half width, head (as penn-gmod)
+AISLE = 20                               # half width of the aisle between the 2 + 2 seats
+SEATR = [r for r in range(56, CAR_L - 40, 64)   # seat rows along a car, clear of the doorways and ends
+         if all(abs(r - d) >= DOOR_HW + 52 for d in (CAR_L // 4, 3 * CAR_L // 4)) and r + 16 <= CAR_L - 40]
 
 
 def trains(ents):
@@ -1015,8 +1019,24 @@ def trains(ents):
             sol.append(box(x0, y0, -PIT + 8, x1, y1, 0, "gcs/train"))             # underframe
             sol.append(box(x0 + 4, y0 + 4, 0, x1 - 4, y1 - 4, 1, "gcs/car_floor"))
             sol.append(box(x0, y0, CROOF, x1, y1, CROOF + 12, "gcs/train"))       # roof
-            sol.append(box(x0, y0, 0, x1, y0 + 4, CROOF, "gcs/train"))            # ends
-            sol.append(box(x0, y1 - 4, 0, x1, y1, CROOF, "gcs/train"))
+            for ya, yb, closed in ((y0, y0 + 4, k == 0), (y1 - 4, y1, k == NCARS - 1)):   # ends
+                if closed:
+                    sol.append(box(x0, ya, 0, x1, yb, CROOF, "gcs/train"))
+                    continue
+                sol.append(box(x0, ya, 0, t - GANGW, yb, CROOF, "gcs/train"))
+                sol.append(box(t + GANGW, ya, 0, x1, yb, CROOF, "gcs/train"))
+                sol.append(box(t - GANGW, ya, GANGTOP, t + GANGW, yb, CROOF, "gcs/train"))
+            if k < NCARS - 1:   # gangway to the next car: floor, two side walls, roof
+                g0, g1 = y1, y1 + CAR_GAP
+                sol.append(box(t - GANGW, g0, -PIT + 8, t + GANGW, g1, 1, "gcs/car_floor"))
+                sol.append(box(t - GANGW - 4, g0, 1, t - GANGW, g1, GANGTOP, "gcs/train"))
+                sol.append(box(t + GANGW, g0, 1, t + GANGW + 4, g1, GANGTOP, "gcs/train"))
+                sol.append(box(t - GANGW - 4, g0, GANGTOP, t + GANGW + 4, g1, GANGTOP + 4, "gcs/train"))
+            for j, r in enumerate(SEATR):   # 2 + 2 seats either side of the aisle, facing pairs
+                by = y0 + r + (12 if j % 2 == 0 else -16)
+                for xa, xb in ((x0 + 4, t - AISLE), (t + AISLE, x1 - 4)):
+                    sol.append(box(xa, y0 + r - 16, 1, xb, y0 + r + 16, 18, "gcs/car_seat"))
+                    sol.append(box(xa, by, 18, xb, by + 4, 46, "gcs/car_seat"))
             doors = (y0 + CAR_L // 4, y0 + 3 * CAR_L // 4)
             for wx0, wx1, dd in ((x0, x0 + 4, doors if side < 0 else ()), (x1 - 4, x1, doors if side > 0 else ())):
                 cuts = [y0 + 4] + [e for d in dd for e in (d - DOOR_HW, d + DOOR_HW)] + [y1 - 4]

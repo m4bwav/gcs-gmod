@@ -1,6 +1,6 @@
 # HANDOFF: gm_grand_central
 
-Status: finished (0.21.0 released 2026-12-13: moving trains; Workshop 3845077025). Next: the Penn Station chain.
+Status: finished (0.21.1 released 2026-12-13: train seats and gangways; 0.21.0 moving trains; Workshop 3845077025). Next: the Penn Station chain.
 Updated: 2026-11-26 (session 59)
 
 - Prompt: plans/2026-11-25-gcs-gmod-60x-continue-prompt.md (60-session chain; then plans/2026-11-25-penn-gmod-60x-continue-prompt.md)
@@ -11,6 +11,7 @@ Updated: 2026-11-26 (session 59)
 
 ## Done
 - Moving trains (2026-12-13, 0.21.0): four upper-level trains run in from a north tunnel, dwell 60-120 s with doors, back out; riders handed to a hidden train on another track. tools/train.sh tests it; decisions/2026-12-13-moving-trains.md.
+- Train polish (2026-12-13, 0.21.1): 2 + 2 seats (SEATR rows, gcs/car_seat), gangways between cars (GANGW 22, GANGTOP 140, as penn-gmod); Lua inCar half length 522 so gangways count. train.sh all PASS incl. new gangway step, walk 10/10, shots/20261213-1602 146 fps.
 - tools/build_vmf.py writes src/gm_grand_central.vmf: concourse at true scale, 20-segment barrel vault, end walls with three window openings and lit alcoves, balconies, two double staircases per end, octagonal information booth with clock block, ticket-window frames, lights, two spawns, cubemaps. Dev textures.
 - tools/compile.sh: full vbsp/vvis/vrad (FAST=1 for quick), copies the BSP into garrysmod/maps. First compile: no leak, no missing materials.
 - Screenshot rig works: tools/shots.sh copies tools/lua/gcs_shots.lua into garrysmod/lua/autorun/client, writes data/gcs_shots_go.txt, launches gmod.exe; the Lua shows 6 fixed cameras, render.Capture to data/gcs_shots/, then quits. Fallback kill is by PID (quirkwright qw.py pid), never by name. Output: shots/<stamp>/ plus contact.jpg.
