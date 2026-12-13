@@ -42,6 +42,7 @@ local CAMS = {
   { "plat_long",    Vector(-700, 1200, 64), Angle(0, 90, 0) },
   { "train_doors",  Vector(40, 1300, 64), Angle(0, 160, 0) },
   { "train_inside", Vector(-186, 1300, 60), Angle(0, 90, 0) },
+  { "train_cab",    Vector(-330, 1010, 60), Angle(2, 55, 0) },
   { "train_portal", Vector(60, 3800, 70), Angle(0, 80, 0) },
   { "low_gate",     Vector(-480, 200, -200), Angle(-6, 90, 0) },
   { "low_ramp",     Vector(-480, 700, -210), Angle(8, 90, 0) },

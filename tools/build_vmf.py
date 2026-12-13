@@ -998,6 +998,25 @@ SEATR = [r for r in range(56, CAR_L - 40, 64)   # seat rows along a car, clear o
          if all(abs(r - d) >= DOOR_HW + 52 for d in (CAR_L // 4, 3 * CAR_L // 4)) and r + 16 <= CAR_L - 40]
 
 
+def cab_end(t, ye, o):
+    """Brush cab front on a closed car end at y = ye facing o (-1 south, +1 north): Grand Central
+    is a terminal and trains back out, so both ends of every train get one. Windshield pair, lit
+    route board, headlights, red marker lamps, a dark centre door and an anticlimber; all within
+    6 u of the end wall."""
+    def b(xa, xb, za, zb, d, tex):
+        ya, yb = sorted((ye, ye + o * d))
+        return box(t + xa, ya, za, t + xb, yb, zb, tex)
+    return [
+        b(-52, -14, 78, 122, 1, "gcs/vh_glass"), b(14, 52, 78, 122, 1, "gcs/vh_glass"),   # windshield
+        b(-10, 10, 4, 122, 1, "gcs/shed_dark"),                                             # end door
+        b(-24, 24, 128, 142, 1, "gcs/door_glow"),                                           # route board
+        b(-50, -38, 40, 52, 3, "gcs/bulb"), b(38, 50, 40, 52, 3, "gcs/bulb"),               # headlights
+        b(-56, -48, 132, 140, 2, "gcs/cab_red"), b(48, 56, 132, 140, 2, "gcs/cab_red"),     # markers
+        b(-CW, CW, 60, 66, 1, "gcs/steel"),                                                 # belt rail
+        b(-56, 56, -8, 6, 6, "gcs/steel"),                                                  # anticlimber
+    ]
+
+
 def trains(ents):
     """One func_tracktrain per MOVING track, built standing at the platform (so its lightmaps are
     the shed's): three cars of brushes (train_a/b/c sides, car_floor, fluorescent strip), closed
@@ -1022,6 +1041,7 @@ def trains(ents):
             for ya, yb, closed in ((y0, y0 + 4, k == 0), (y1 - 4, y1, k == NCARS - 1)):   # ends
                 if closed:
                     sol.append(box(x0, ya, 0, x1, yb, CROOF, "gcs/train"))
+                    sol.extend(cab_end(t, ya if ya == y0 else yb, -1 if ya == y0 else 1))
                     continue
                 sol.append(box(x0, ya, 0, t - GANGW, yb, CROOF, "gcs/train"))
                 sol.append(box(t + GANGW, ya, 0, x1, yb, CROOF, "gcs/train"))
