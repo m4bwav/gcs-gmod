@@ -1,0 +1,5 @@
+gate            146 fps
+plat_long       146 fps
+train_doors     146 fps
+train_inside    146 fps
+train_portal    146 fps
