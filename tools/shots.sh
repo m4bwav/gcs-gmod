@@ -17,7 +17,7 @@ gmod_snapshot
 for n in $(seq 1 ${WAIT:-180}); do [ -f "$D/gcs_shots/done.txt" ] && break; sleep 5; done
 sleep 5
 gmod_kill_own   # only the gmod.exe this script started, by PID
-rm -f "$G/garrysmod/lua/autorun/a_gcs_noui.lua" "$G/garrysmod/lua/autorun/server/gcs_trains_sv.lua" "$G/garrysmod/lua/autorun/client/gcs_shots.lua" "$D/gcs_shots_go.txt"
+rm -f "$G/garrysmod/lua/autorun/a_gcs_noui.lua" "$G/garrysmod/lua/autorun/client/gcs_shots.lua" "$D/gcs_shots_go.txt"
 stamp=$(date +%Y%m%d-%H%M); mkdir -p "shots/$stamp"
 cp "$D"/gcs_shots/*.jpg "$D"/gcs_shots/fps.txt "shots/$stamp/" 2>/dev/null; ls "shots/$stamp"
 cat "shots/$stamp/fps.txt" 2>/dev/null
